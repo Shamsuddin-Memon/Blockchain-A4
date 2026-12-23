@@ -1,8 +1,10 @@
+
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-contract StudentRecord {
+contract StudentManagement {
 
+    // Define Student Structure
     struct Student {
         uint id;
         string name;
@@ -10,54 +12,67 @@ contract StudentRecord {
         string department;
     }
 
-    mapping(uint => Student) public studentList;
+    // Store student information using student ID
+    mapping(uint => Student) private students;
 
-    // Add a new student
+    // Track whether a student exists
+    mapping(uint => bool) private studentExists;
+
+    // Function to add a new student
     function addStudent(
-        uint id,
-        string memory name,
-        uint age,
-        string memory department
+        uint _id,
+        string memory _name,
+        uint _age,
+        string memory _department
     ) public {
-        require(studentList[id].id == 0, "Student already registered");
 
-        studentList[id] = Student(
-            id,
-            name,
-            age,
-            department
+        require(!studentExists[_id], "Student already exists");
+
+        students[_id] = Student(
+            _id,
+            _name,
+            _age,
+            _department
         );
+
+        studentExists[_id] = true;
     }
 
-    // Modify student details
-    function editStudent(
-        uint id,
-        string memory name,
-        uint age,
-        string memory department
+    // Function to update an existing student
+    function updateStudent(
+        uint _id,
+        string memory _name,
+        uint _age,
+        string memory _department
     ) public {
-        require(studentList[id].id != 0, "Student not found");
 
-        studentList[id].name = name;
-        studentList[id].age = age;
-        studentList[id].department = department;
+        require(studentExists[_id], "Student does not exist");
+
+        students[_id].name = _name;
+        students[_id].age = _age;
+        students[_id].department = _department;
     }
 
-    // Get student details
-    function viewStudent(uint id)
+    // Function to retrieve student information
+    function getStudent(uint _id)
         public
         view
-        returns (uint, string memory, uint, string memory)
+        returns (
+            uint,
+            string memory,
+            uint,
+            string memory
+        )
     {
-        require(studentList[id].id != 0, "Student not found");
+        require(studentExists[_id], "Student does not exist");
 
-        Student memory s = studentList[id];
+        Student memory student = students[_id];
 
         return (
-            s.id,
-            s.name,
-            s.age,
-            s.department
+            student.id,
+            student.name,
+            student.age,
+            student.department
         );
     }
 }
